@@ -1,5 +1,6 @@
 package com.adarsh.auth;
 
+import com.adarsh.eventProducer.UserInfoProducer;
 import com.adarsh.repository.UserRepository;
 import com.adarsh.service.UserDetailsServiceImpl;
 import lombok.Data;
@@ -34,8 +35,8 @@ public class SecurityConfig {
     private final UserDetailsServiceImpl userDetailsService;
 
     @Bean
-    public UserDetailsService userDetailsService(UserRepository userRepository,PasswordEncoder passwordEncoder){
-        return new UserDetailsServiceImpl(userRepository,passwordEncoder);
+    public UserDetailsService userDetailsService(UserRepository userRepository,PasswordEncoder passwordEncoder,UserInfoProducer userInfoProducer){
+        return new UserDetailsServiceImpl(userRepository,passwordEncoder, userInfoProducer);
     }
 
     @Bean

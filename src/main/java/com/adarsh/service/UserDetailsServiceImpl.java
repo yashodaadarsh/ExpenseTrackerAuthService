@@ -1,6 +1,8 @@
 package com.adarsh.service;
 
 import com.adarsh.entities.UserInfo;
+import com.adarsh.eventProducer.UserInfoEvent;
+import com.adarsh.eventProducer.UserInfoProducer;
 import com.adarsh.model.UserInfoDto;
 import com.adarsh.repository.UserRepository;
 import lombok.AllArgsConstructor;
@@ -23,6 +25,10 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     private final UserRepository userRepository;
     @Autowired
     private final PasswordEncoder passwordEncoder;
+    @Autowired
+    private final UserInfoProducer userInfoProducer;
+
+
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -51,6 +57,17 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 .password(userInfoDto.getPassword())
                 .build();
         userRepository.save(registerUser);
+        UserInfoEvent event = userInfoEventToPublish(userInfoDto,userId);
+        userInfoProducer.sendEventToKafka(event);
         return true;
+    }
+    private UserInfoEvent userInfoEventToPublish( UserInfoDto userInfoDto , String userId ){
+        return UserInfoEvent.builder()
+                .firstName(userInfoDto.getFirstName())
+                .lastName(userInfoDto.getLastName())
+                .email(userInfoDto.getEmail())
+                .phoneNumber(userInfoDto.getPhoneNumber())
+                .userId(userId)
+                .build();
     }
 }
